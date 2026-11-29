@@ -24,7 +24,7 @@ jobs:
       - name: Updater contract tests
         run: swift test --filter UpdaterContractTests
       - name: Assemble Verba.app
-        run: VERSION=0.0.1 ./bundle.sh
+        run: SKIP_PARAKEET=1 VERSION=0.0.1 ./bundle.sh   # the speech model downloads on first use
       - name: Launch smoke test
         run: |
           ./Verba.app/Contents/MacOS/Verba > launch.log 2>&1 &
