@@ -23,12 +23,14 @@ jobs:
         run: swift build -c release --product Verba
       - name: Updater contract tests
         run: swift test --filter UpdaterContractTests
+      - name: Assemble Verba.app
+        run: VERSION=0.0.1 ./bundle.sh
       - name: Launch smoke test
         run: |
-          ./.build/release/Verba > launch.log 2>&1 &
+          ./Verba.app/Contents/MacOS/Verba > launch.log 2>&1 &
           PID=$!
           sleep 20
-          if kill -0 "$PID" 2>/dev/null; then echo "Verba is running after 20 s"; kill "$PID"; else echo "Verba exited early"; cat launch.log; exit 1; fi
+          if kill -0 "$PID" 2>/dev/null; then echo "Verba.app is running after 20 s"; kill "$PID"; else echo "Verba.app exited early"; cat launch.log; exit 1; fi
 
   website:
     name: Build the website
