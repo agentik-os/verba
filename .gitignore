@@ -1,0 +1,31 @@
+.build/
+.swiftpm/
+*.xcodeproj
+.DS_Store
+/tmp/
+
+Verba.app/
+Verba.dmg
+Verba.zip
+
+# website (Next.js) build artifacts
+website/node_modules
+website/.next
+website/.vercel
+website/next-env.d.ts
+
+website/tsconfig.tsbuildinfo
+
+dist/
+.vercel
+.env*
+.env*.local
+composio-test/
+Verba-rw.dmg
+
+# secrets-vault: commit ciphertext, never plaintext
+!vault/
+!vault/**
+
+# Python release/protocol tooling
+__pycache__/

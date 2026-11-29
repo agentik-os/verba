@@ -1,0 +1,475 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   VERBA — "Black-craft, Apple-grade precision"
+   A monochrome, near-black system that feels like the native macOS app it sells.
+   Material hierarchy (panel / card / glass), an editorial type scale, one
+   restrained signature accent, and quiet intentional light — not pastel blobs.
+   ========================================================================== */
+
+/* ---- Theme tokens (DARK is the default; light via [data-theme="light"]) ---- */
+:root {
+  --bg: #050507;
+  --bg-2: #0a0a0d;          /* faint chapter band */
+  --fg: #f4f4f6;
+  --fg-dim: rgba(244, 244, 246, 0.78);
+  --muted: rgba(244, 244, 246, 0.56);
+  --faint: rgba(244, 244, 246, 0.38);
+  --faint-data: rgba(244, 244, 246, 0.52);   /* small mono text, 5.2:1, see .mono-meta */
+  --tint: rgba(255, 255, 255, 0.04);
+  --tint-strong: rgba(255, 255, 255, 0.085);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --hairline-top: rgba(255, 255, 255, 0.10);   /* specular top edge on panels */
+
+  /* Solid product-chrome panel (macOS window look, opaque, not frosted) */
+  --panel: #0c0c10;
+  --panel-2: #101015;
+  --panel-shadow:
+    0 40px 80px -32px rgba(0, 0, 0, 0.85),
+    0 8px 24px -12px rgba(0, 0, 0, 0.6),
+    0 1px 1px rgba(255, 90, 77, 0.06);   /* the rec hue lives subliminally in every elevation */
+
+  /* Flat tinted supporting card — crisp 1px border, NO blur */
+  --card: rgba(255, 255, 255, 0.022);
+  --card-hover: rgba(255, 255, 255, 0.045);
+
+  /* ONE signature accent — a warm near-white, used sparingly */
+  --accent: #f4ede0;
+  --accent-line: rgba(244, 237, 224, 0.85);
+  --rec: #ff5a4d;           /* the record dot — the brand's one live color */
+
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #f6f6f7;
+  --bg-2: #efeff1;
+  --fg: #0a0a0c;
+  --fg-dim: rgba(10, 10, 12, 0.82);
+  --muted: rgba(10, 10, 12, 0.56);
+  --faint: rgba(10, 10, 12, 0.40);
+  --faint-data: rgba(10, 10, 12, 0.62);      /* small mono text, 5.4:1 on #f6f6f7 */
+  --tint: rgba(10, 10, 20, 0.035);
+  --tint-strong: rgba(10, 10, 20, 0.07);
+  --border: rgba(10, 10, 20, 0.10);
+  --border-strong: rgba(10, 10, 20, 0.16);
+  --hairline-top: rgba(255, 255, 255, 0.9);
+
+  /* Light mode: demo panels are LIGHT too (a dark slab on a white page read badly).
+     Canvas content (SpeedRace / WaveLine / LiveDemo) is themed off --fg, so it adapts. */
+  --panel: #ffffff;
+  --panel-2: #f5f5f7;
+  --panel-shadow:
+    0 40px 90px -34px rgba(20, 22, 40, 0.14),
+    0 8px 24px -14px rgba(20, 22, 40, 0.10),
+    0 1px 1px rgba(20, 22, 40, 0.04);
+
+  --card: rgba(255, 255, 255, 0.66);
+  --card-hover: rgba(255, 255, 255, 0.92);
+
+  --accent: #1a1410;
+  --accent-line: rgba(26, 20, 16, 0.85);
+  --rec: #e23b2e;
+
+  color-scheme: light;
+}
+
+/* ---- Motion tokens — THE interaction signature: 150ms ease-out, everywhere
+   (Liveblocks: 53 els, Resend: 52 els) [M1] ---- */
+:root {
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-out-soft: cubic-bezier(0.33, 1, 0.68, 1);   /* Liveblocks mask-flare easing */
+  --dur-fast: 150ms;     /* hovers, link color, border-color, FAQ content */
+  --dur-med: 250ms;      /* reveals-adjacent, theme transitions */
+  --border-warm: rgba(255, 220, 214, 0.10);   /* faint warm-cast border for accent zones (Resend's tinted-border trick) */
+}
+
+html, body { height: 100%; }
+
+body {
+  overflow-x: clip;   /* full-bleed CrossRule uses w-screen; never let it create a horizontal scroll */
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv01", "ss01", "kern";
+  transition: background-color .4s ease, color .4s ease;
+}
+
+/* ---- Quiet ambient light: ONE static, low-opacity vignette + a single soft
+   top glow. No drifting pastel blobs. The type carries the premium. ---- */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(255,255,255,0.05), transparent 60%),
+    radial-gradient(140% 120% at 50% 120%, rgba(0,0,0,0.55), transparent 55%);
+}
+[data-theme="light"] body::before {
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(255,255,255,0.7), transparent 60%),
+    radial-gradient(140% 120% at 50% 120%, rgba(10,12,30,0.05), transparent 55%);
+}
+/* Whisper of grain — texture, not a layer (was opacity .5, now ~.12) */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; opacity: .12;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+/* ============================================================================
+   TYPE SCALE — display / anchor / section / lead, with weight + tracking contrast
+   ========================================================================== */
+.t-display {
+  font-size: clamp(3.2rem, 7.5vw, 5.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  font-feature-settings: "cv01", "ss01", "kern", "ss02";
+}
+.t-statement {                      /* one big breathing mid-page line */
+  font-size: clamp(2rem, 4.6vw, 3.4rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+.t-anchor {                         /* pillar section heads (Context, Notes, Translate) */
+  font-size: clamp(1.95rem, 3.6vw, 2.95rem);
+  line-height: 1.05;
+  letter-spacing: -0.028em;
+  font-weight: 600;
+}
+.t-section {                        /* supporting section heads, stepped down */
+  font-size: clamp(1.55rem, 2.6vw, 1.95rem);
+  line-height: 1.1;
+  letter-spacing: -0.022em;
+  font-weight: 600;
+}
+.t-lead {                           /* the first sentence under a key section — fg, not muted */
+  font-size: clamp(1.075rem, 1.6vw, 1.3rem);
+  line-height: 1.5;
+  letter-spacing: -0.011em;
+  color: var(--fg-dim);
+  font-weight: 400;
+}
+.eyebrow {                          /* used SPARINGLY (a handful, not 16) */
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--faint);
+  font-weight: 500;
+}
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ============================================================================
+   MATERIAL HIERARCHY — three distinct surfaces, assigned by importance
+   ========================================================================== */
+
+/* (1) PANEL — solid near-black product chrome. Hairline specular top edge +
+   real cast shadow. The macOS-window look. Reserved for hero + showcase. */
+.panel {
+  position: relative;
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--border);
+  border-top-color: var(--hairline-top);
+  box-shadow: var(--panel-shadow);
+  color: #f4f4f6;
+}
+[data-theme="light"] .panel { color: #0a0a0c; }   /* dark text on the now-light panel */
+.panel::before {                    /* crisp 1px specular highlight on the very top edge */
+  content: ""; position: absolute; left: 12%; right: 12%; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+  pointer-events: none;
+}
+[data-theme="light"] .panel::before { background: linear-gradient(90deg, transparent, rgba(10,10,20,0.10), transparent); }
+
+/* (2) CARD — flat tinted surface, crisp 1px border, NO blur. The workhorse. */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  transition: background-color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out);
+}
+.card.lift:hover {
+  background: var(--card-hover);
+  border-color: var(--border-strong);
+  /* NO transform — flat grid reads more expensive [C7] */
+}
+
+/* (3) GLASS — translucency reserved for nav + the live-demo overlay only. */
+.glass {
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: inset 0 1px 0 0 var(--glass-hi), 0 8px 30px -16px rgba(0,0,0,.5);
+}
+:root {
+  --glass-bg: rgba(14,14,18,0.55);
+  --glass-hi: rgba(255,255,255,.10);
+}
+[data-theme="light"] {
+  --glass-bg: rgba(255,255,255,0.62);
+  --glass-hi: rgba(255,255,255,.9);
+}
+
+/* Dropdown menu panels (nav Features/Resources). These render INSIDE the nav's own .glass, so a
+   nested backdrop-filter can't re-blur the page behind it — the text below would bleed through a
+   translucent panel. So the panel is near-opaque (readable no matter what's behind), with a blur
+   on top purely for polish. */
+.menu-panel {
+  background: var(--menu-bg);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--border);
+  box-shadow: 0 16px 48px -16px rgba(0,0,0,.65);
+}
+:root { --menu-bg: rgba(9,9,13,0.97); }
+[data-theme="light"] { --menu-bg: rgba(255,255,255,0.98); }
+
+/* ---- Two-step radius scale (12 / 16), not 16/24-everywhere ---- */
+.r-card { border-radius: 12px; }
+.r-panel { border-radius: 16px; }
+
+/* Color/style only — the side (border-y / border-t) decides which edges show, so
+   `border-y hairline` is a clean top+bottom divider, never a full enclosing box. */
+.hairline { border-color: var(--border); border-style: solid; }
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+.text-balance { text-wrap: balance; }
+.lift { transition: transform .28s cubic-bezier(.2,.7,.2,1), background-color .25s ease, border-color .25s ease; }
+
+/* ============================================================================
+   SIGNATURE — the black rounded-square mic mark, recurring as the page motif
+   ========================================================================== */
+.mic-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #050507; color: #fff;
+  border-radius: 7px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 1px 2px rgba(0,0,0,0.4);
+}
+[data-theme="light"] .mic-mark { background: #0a0a0c; }
+
+/* the record dot — pulses, the one warm-live color */
+.rec-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--rec); box-shadow: 0 0 0 0 var(--rec);
+}
+.rec-dot.pulse { animation: recpulse 2s ease-out infinite; }
+@keyframes recpulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255,90,77,0.5); }
+  70%  { box-shadow: 0 0 0 9px rgba(255,90,77,0); }
+  100% { box-shadow: 0 0 0 0 rgba(255,90,77,0); }
+}
+
+/* a section divider built from the mic motif: a hairline that meets a small mark */
+.motif-rule {
+  display: flex; align-items: center; gap: 0.75rem;
+  color: var(--faint);
+}
+.motif-rule::before, .motif-rule::after {
+  content: ""; height: 1px; flex: 1; background: var(--border);
+}
+
+/* ---- Inverted CTA (white on dark, black on light) ---- */
+.btn-primary {
+  background: var(--fg); color: var(--bg);
+  border-radius: 10px; font-weight: 500;
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.12) inset, 0 10px 30px -12px rgba(0,0,0,0.6);
+}
+.btn-primary:hover { opacity: .92; }            /* NO translateY [G8] */
+.btn-primary:active { transform: scale(0.98); } /* press compresses */
+.btn-ghost {
+  border: 1px solid var(--border-strong); border-radius: 10px; font-weight: 500;
+  background: var(--tint);
+  transition: background-color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+}
+.btn-ghost:hover { background: var(--tint-strong); border-color: var(--fg); }
+.btn-ghost:active { transform: scale(0.98); }
+
+/* Instrument-grade tertiary action (footer status, meta links) [C6] */
+.btn-meta {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.72rem; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 6px 12px; border-radius: 6px;
+  border: 1px solid var(--border); background: transparent; color: var(--muted);
+  transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.btn-meta:hover { border-color: var(--border-strong); color: var(--fg); }
+
+/* ============================================================================
+   MOTION — confined; tasteful
+   ========================================================================== */
+@keyframes floaty { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+.float { animation: floaty 7s ease-in-out infinite; }
+
+/* Live waveform bars */
+@keyframes bar { 0%, 100% { height: 8px; } 50% { height: 34px; } }
+
+/* Logo marquee */
+@keyframes scrollx { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+.marquee { display: flex; width: max-content; animation: scrollx 90s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+
+@keyframes shimmer { 0% { background-position: -200% 0 } 100% { background-position: 200% 0 } }
+.shine {
+  background: linear-gradient(90deg, var(--fg) 20%, var(--muted) 50%, var(--fg) 80%);
+  background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float, .marquee, .shine, .rec-dot.pulse, .glow-rec, .caret { animation: none; }
+  .anim-nav, .anim-h1, .anim-sub, .anim-cta, .anim-demo { animation: none; }
+}
+
+.tick { color: #6ee7a8; } [data-theme="light"] .tick { color: #16a34a; }
+
+/* ---- Keycap — physical, exact, the instrument detail ---- */
+.kbd {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.7em; padding: 0.05em 0.45em;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  background: var(--tint);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.78em; font-weight: 500; letter-spacing: 0.02em;
+  vertical-align: 0.08em;
+}
+
+/* ---- Comparison tables: pin the feature column, hint the overflow ---- */
+.table-pin th:first-child, .table-pin td:first-child {
+  position: sticky; left: 0; z-index: 1;
+  background: var(--bg);
+}
+.table-scrim { position: relative; }
+.table-scrim::after {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 36px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--bg));
+}
+@media (min-width: 768px) { .table-scrim::after { display: none; } }
+
+/* ---- Form widget hardening ---- */
+.cl-formFieldInput,
+input.cl-formFieldInput {
+  background: #ffffff !important;
+  color: #0b0b0f !important;
+  -webkit-text-fill-color: #0b0b0f !important;
+  min-height: 52px !important;
+  border-radius: 1rem !important;
+}
+.cl-formFieldInput::placeholder { color: rgba(11, 11, 15, 0.45) !important; -webkit-text-fill-color: rgba(11,11,15,0.45) !important; }
+.cl-footer, .cl-footerAction, .cl-cardBox { background: transparent !important; box-shadow: none !important; }
+.cl-card { box-shadow: 0 20px 60px rgba(0,0,0,0.45) !important; }
+
+
+/* ============================================================================
+   TIER-1 LAYER — mono voice, drawn rules, hero choreography, the one glow
+   ========================================================================== */
+
+/* The mono voice: DATA only (indices, dates, prices, models, shortcuts) [C1, G10] */
+/* These two are 0.72rem, so WCAG AA demands 4.5:1, not the 3:1 large-text allowance.
+   --faint measured 3.30:1 on the blog card and 3.24:1 on the article (Lighthouse
+   color-contrast). --faint-data is the same hue at the alpha where small text passes. */
+.mono-meta {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.72rem; font-weight: 400; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--faint-data);
+  font-variant-numeric: tabular-nums;
+}
+.mono-index {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.72rem; font-weight: 400; letter-spacing: 0.06em;
+  color: var(--faint-data); font-variant-numeric: tabular-nums;
+}
+
+/* Breathing rec glow — ONE place only: behind the hero demo [M3] */
+.glow-rec {
+  position: absolute; inset: auto 8% -12% 8%; height: 45%;
+  z-index: -1; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(255,90,77,0.55), transparent 70%);
+  filter: blur(60px);
+  opacity: 0.07;
+  animation: glow-breathe 4s var(--ease-out-soft) infinite alternate;
+}
+@keyframes glow-breathe { from { opacity: 0.06; } to { opacity: 0.12; } }
+
+/* Crosshair chapter rules — Cal.com hairline architecture [C2] */
+.crosshair-rule { position: relative; height: 1px; background: var(--border); }
+.crosshair-rule::before, .crosshair-rule::after {
+  content: ""; position: absolute; top: -3.5px; width: 8px; height: 8px;
+  background:
+    linear-gradient(var(--faint), var(--faint)) center/8px 1px no-repeat,
+    linear-gradient(var(--faint), var(--faint)) center/1px 8px no-repeat;
+}
+.crosshair-rule::before { left: max(1.5rem, calc((100vw - 72rem) / 2)); }
+.crosshair-rule::after  { right: max(1.5rem, calc((100vw - 72rem) / 2)); }
+
+/* Caret blink — Resend's measured keyframe [M8] */
+@keyframes caret-blink { 0% { opacity: 1; } 20%, 50% { opacity: 0; } 70%, 100% { opacity: 1; } }
+.caret { animation: caret-blink 1s steps(1) infinite; }
+
+/* Hero load choreography — ±14px travel, 3-step stagger, hero ONLY [M2] */
+@keyframes rise-in  { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes drop-in  { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@keyframes develop  { 0% { opacity: 0; transform: scale(0.97); } 30% { opacity: 0; } 100% { opacity: 1; transform: none; } }
+.anim-nav  { animation: drop-in .5s var(--ease-out) both; }
+.anim-h1   { animation: rise-in .6s var(--ease-out) .08s both; }
+.anim-sub  { animation: rise-in .6s var(--ease-out) .16s both; }
+.anim-cta  { animation: rise-in .6s var(--ease-out) .24s both; }
+.anim-demo { animation: develop .9s var(--ease-out) .15s both; }
+
+/* FAQ answer fade-in [1.12] */
+details[open] > .faq-body { animation: rise-in .25s var(--ease-out) both; }
+
+/* Text links: underline as state [C10] */
+.link-quiet { transition: color var(--dur-fast) var(--ease-out); }
+.link-quiet:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-strong); }
+
+/* Theme-aware panel content: white-on-dark in dark mode, dark-on-light in light mode. */
+.pf-90{color:rgba(244,244,246,0.9);}[data-theme="light"] .pf-90{color:rgba(10,10,12,0.9);}
+.pf-85{color:rgba(244,244,246,0.85);}[data-theme="light"] .pf-85{color:rgba(10,10,12,0.85);}
+.pf-75{color:rgba(244,244,246,0.75);}[data-theme="light"] .pf-75{color:rgba(10,10,12,0.75);}
+.pf-70{color:rgba(244,244,246,0.7);}[data-theme="light"] .pf-70{color:rgba(10,10,12,0.7);}
+.pf-60{color:rgba(244,244,246,0.6);}[data-theme="light"] .pf-60{color:rgba(10,10,12,0.6);}
+.pf-55{color:rgba(244,244,246,0.55);}[data-theme="light"] .pf-55{color:rgba(10,10,12,0.55);}
+.pf-50{color:rgba(244,244,246,0.5);}[data-theme="light"] .pf-50{color:rgba(10,10,12,0.5);}
+.pf-45{color:rgba(244,244,246,0.45);}[data-theme="light"] .pf-45{color:rgba(10,10,12,0.45);}
+.pf-40{color:rgba(244,244,246,0.4);}[data-theme="light"] .pf-40{color:rgba(10,10,12,0.4);}
+.pbg{background:rgba(0,0,0,0.40);}[data-theme="light"] .pbg{background:rgba(10,10,20,0.05);}
+.ptint{background:rgba(255,255,255,0.05);}[data-theme="light"] .ptint{background:rgba(10,10,20,0.04);}
+.ptint10{background:rgba(255,255,255,0.10);}[data-theme="light"] .ptint10{background:rgba(10,10,20,0.06);}
+.pborder{border-color:rgba(255,255,255,0.10);}[data-theme="light"] .pborder{border-color:rgba(10,10,20,0.10);}
+.pborder30{border-color:rgba(255,255,255,0.30);}[data-theme="light"] .pborder30{border-color:rgba(10,10,20,0.22);}
+
+/* Blog article body: theme-aware prose for Outrank-authored HTML (/blog/[slug]).
+   All colors ride the CSS vars so it adapts to light/dark like the rest of the site. */
+.article-body { color: var(--fg-dim); font-size: 1.0625rem; line-height: 1.75; }
+.article-body > :first-child { margin-top: 0; }
+.article-body h2 { color: var(--fg); font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; margin: 2.4rem 0 0.9rem; }
+.article-body h3 { color: var(--fg); font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; margin: 1.9rem 0 0.7rem; }
+.article-body h4 { color: var(--fg); font-size: 1.05rem; font-weight: 600; margin: 1.5rem 0 0.5rem; }
+.article-body p { margin: 1.1rem 0; }
+.article-body a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-strong); }
+.article-body a:hover { text-decoration-color: var(--fg); }
+.article-body ul, .article-body ol { margin: 1.1rem 0; padding-left: 1.4rem; }
+.article-body ul { list-style: disc; }
+.article-body ol { list-style: decimal; }
+.article-body li { margin: 0.45rem 0; }
+.article-body li::marker { color: var(--muted); }
+.article-body strong { color: var(--fg); font-weight: 600; }
+.article-body img { border-radius: 1rem; border: 1px solid var(--border); margin: 1.6rem 0; max-width: 100%; height: auto; }
+.article-body blockquote { border-left: 2px solid var(--border-strong); margin: 1.4rem 0; padding: 0.2rem 0 0.2rem 1.1rem; color: var(--muted); }
+.article-body code { background: var(--tint-strong); border: 1px solid var(--border); border-radius: 6px; padding: 0.1rem 0.4rem; font-size: 0.9em; }
+.article-body pre { background: var(--tint); border: 1px solid var(--border); border-radius: 0.9rem; padding: 1.1rem 1.2rem; overflow-x: auto; margin: 1.4rem 0; }
+.article-body pre code { background: none; border: none; padding: 0; }
+.article-body hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
+.article-body table { width: 100%; border-collapse: collapse; margin: 1.4rem 0; display: block; overflow-x: auto; }
+.article-body th, .article-body td { border: 1px solid var(--border); padding: 0.6rem 0.8rem; text-align: left; }
+.article-body th { color: var(--fg); font-weight: 600; background: var(--tint); }
