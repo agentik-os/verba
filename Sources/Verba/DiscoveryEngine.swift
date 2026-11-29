@@ -36,7 +36,7 @@ final class DiscoveryEngine: ObservableObject {
         let rules: [(Int, String, String, String)] = [
             (10, FeatureFlags.notes, "You dictate a lot. Notes records long thoughts and structures them for you.", "See Notes"),
             (15, FeatureFlags.tasks, "Speaking your to-dos out loud? Tasks turns speech into organized task lists.", "See Tasks"),
-            (30, FeatureFlags.jarvis, "Ready for more? JARVIS acts across 1,000+ apps by voice: send, create, schedule.", "Meet JARVIS"),
+            (30, FeatureFlags.jarvis, "Ready for more? JARVIS acts on your Mac by voice: events, reminders, Shortcuts, apps.", "Meet JARVIS"),
         ]
         for (threshold, key, text, cta) in rules
         where n >= threshold && !s.isFeatureEnabled(key) && !dismissed.contains(key) {

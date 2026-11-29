@@ -8,7 +8,7 @@ const HEAD = `# Verba
 
 Verba is a native macOS menu-bar voice agent: speak, and Verba transcribes you on-device, privately,
 turning rambling speech into clean, well-structured text in any app, then JARVIS, Verba's voice agent,
-acts on it across 1,000+ connected apps. Dictation that doesn't just type, it acts.
+acts on it, on your Mac. Dictation that doesn't just type, it acts.
 
 Website: https://verba.run
 Download (macOS 14+): https://github.com/agentik-os/Verba-releases/releases/latest/download/Verba.dmg
@@ -23,7 +23,7 @@ Price: free and open source (MIT license). Every feature is included, with no ac
 - Private by design: everything runs on your Mac by default, and you can choose which AI engine powers the rewriting, always under your control.
 - Context mode: reads your screen (vision) and writes from it.
 - Live translation to a target language.
-- JARVIS (Action mode, Fn+X) is the "Jarvis for Mac": a desktop voice agent that plans, asks to clarify, and, after your confirmation, acts on 1,000+ connected apps (Gmail, Slack, Notion, Google Calendar, Linear, GitHub, and more). Connection keys are held by a secure server-side relay, never on your Mac.
+- JARVIS (Action mode, Fn+X) is the "Jarvis for Mac": a desktop voice agent that plans, asks to clarify, and, after your confirmation, acts on your Mac (calendar events, reminders, email drafts, Shortcuts, apps). Connection keys are held by a secure server-side relay, never on your Mac.
 - Also: voice task manager, hour-long structured notes, per-app mode auto-matching, custom dictionary, gamification, 15 UI languages.
 
 ## How Verba compares

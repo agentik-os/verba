@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum NavItem: String, CaseIterable, Identifiable {
-    case home, features, notes, todos, insights, modes, dictionary, snippets, style, transforms, scratchpad, files, connectedApps, history, achievements, leaderboard, wishlist, feedback, freeMonth, settings
+    case home, features, notes, todos, insights, modes, dictionary, snippets, style, transforms, scratchpad, files, history, achievements, leaderboard, wishlist, feedback, freeMonth, settings
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -9,7 +9,6 @@ enum NavItem: String, CaseIterable, Identifiable {
         case .dictionary: return "Dictionary"; case .snippets: return "Snippets"; case .style: return "Style"
         case .transforms: return "Transforms"; case .scratchpad: return "Scratchpad"; case .files: return "Transcribe file"
         case .features: return "Features"
-        case .connectedApps: return "Connected apps"
         case .history: return "History"; case .leaderboard: return "Leaderboard"
         case .wishlist: return "Wishlist"; case .feedback: return "Feedback"; case .freeMonth: return "Free Month"; case .settings: return "Settings"
         }
@@ -21,7 +20,6 @@ enum NavItem: String, CaseIterable, Identifiable {
         case .style: return "paintbrush"; case .transforms: return "arrow.triangle.2.circlepath"
         case .scratchpad: return "note.text"; case .files: return "waveform.badge.plus"
         case .features: return "square.grid.2x2"
-        case .connectedApps: return "app.connected.to.app.below.fill"
         case .history: return "clock.arrow.circlepath"
         case .leaderboard: return "trophy"; case .wishlist: return "lightbulb"
         case .feedback: return "bubble.left.and.text.bubble.right"
@@ -163,7 +161,7 @@ struct MainWindow: View {
             // Disabling a feature hides its tab; if you're viewing it, fall back to the Features page.
             let gated: [NavItem: String] = [
                 .notes: FeatureFlags.notes, .todos: FeatureFlags.tasks, .files: FeatureFlags.transcribe,
-                .connectedApps: FeatureFlags.jarvis, .snippets: FeatureFlags.snippets, .transforms: FeatureFlags.transforms,
+                .snippets: FeatureFlags.snippets, .transforms: FeatureFlags.transforms,
             ]
             if let sel = selection, let key = gated[sel], !settings.isFeatureEnabled(key) { selection = .features }
         }
@@ -205,7 +203,6 @@ struct MainWindow: View {
                         if settings.navVisible(.style) { row(.style) }
                         if settings.isFeatureEnabled(FeatureFlags.transforms) && settings.navVisible(.transforms) { row(.transforms) }
                         if settings.isFeatureEnabled(FeatureFlags.transcribe) && settings.navVisible(.files) { row(.files) }
-                        if settings.isFeatureEnabled(FeatureFlags.jarvis) && settings.navVisible(.connectedApps) { row(.connectedApps) }
                     }
 
                     // Collapsible "Community" group (leaderboard / wishlist / free month + Telegram).
@@ -487,7 +484,6 @@ struct MainWindow: View {
         case .transforms: TransformsView()
         case .scratchpad: ScratchpadView()
         case .files: FileTranscribeView()
-        case .connectedApps: ConnectedAppsPage()
         case .history: HistoryView()
         case .achievements: BadgesView()
         case .leaderboard: LeaderboardView()
@@ -509,7 +505,6 @@ extension NavItem {
         case .todos:         return [("Capture a to-do", ["Fn", "T"]), ("Today's glance", ["⌥", "Fn"]), ("Open To-dos", ["⌃", "⌥", "Z"])]
         case .transforms:    return [("Transform the selection", ["⌥", "X"])]
         case .modes:         return [("Next mode", ["Fn", "⇥"]), ("Pick a mode by number", ["Fn", "1–9"])]
-        case .connectedApps: return [("Speak an action (JARVIS)", ["Fn", "X"]), ("Open Actions", ["⌃", "⌥", "X"])]
         case .style:         return [("Next style", ["Fn", "]"]), ("Previous style", ["Fn", "["])]
         default:             return nil
         }

@@ -55,8 +55,6 @@ struct ActionConfirmView: View {
         case let .sendMessage(to, _):   return L("Send a message to \(to)?")
         case let .appleScript(label, _): return "\(label)?"
         case let .openURL(label, _): return L("Open \(label)?")
-        case let .composio(tool, label, _):
-            return L("Run \(label.isEmpty ? tool : label) in your connected app?")
         case let .completeTask(match):        return L("Mark the “\(match)” task done?")
         case let .setTaskReminder(match, _):  return L("Set a reminder on the “\(match)” task?")
         }
@@ -73,7 +71,6 @@ struct ActionConfirmView: View {
         case .sendMessage:   return L("Send message")
         case .appleScript:   return L("Run")
         case .openURL:       return L("Open")
-        case .composio:      return L("Run action")
         case .completeTask:    return L("Mark done")
         case .setTaskReminder: return L("Set reminder")
         }
@@ -120,18 +117,6 @@ struct ActionConfirmView: View {
             return [(L("Action"), label), ("Script", script)]
         case let .openURL(label, url):
             return [(L("Open"), label), ("URL", url.absoluteString)]
-        case let .composio(tool, label, arguments):
-            // App + tool first, then EVERY argument the model filled, so the user sees exactly what
-            // will be sent to the connected app before confirming. Empty values are shown as empty
-            // rather than hidden: a blank recipient is precisely what the user needs to catch here.
-            var f: [(String, String)] = [(L("App"), ComposioStore.prettyToolName(tool)), (L("Tool"), tool)]
-            if !label.isEmpty, label != tool { f.append((L("Action"), label)) }
-            for (k, v) in arguments.sorted(by: { $0.key < $1.key }) {
-                let pretty = k.replacingOccurrences(of: "_", with: " ").capitalized
-                f.append((pretty, v.isEmpty ? L("(empty)") : v))
-            }
-            if arguments.isEmpty { f.append((L("Details"), L("No values were filled in."))) }
-            return f
         case let .completeTask(match):
             return [(L("Task"), match)]
         case let .setTaskReminder(match, due):

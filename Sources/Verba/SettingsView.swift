@@ -665,12 +665,6 @@ struct SettingsView: View {
 
     @ViewBuilder private var actionDetail: some View {
         cardCaption(L("Action mode turns a spoken command into a confirmed action on your Mac. Trigger it with Fn+X (or rebind it in Shortcuts), speak your command, review the confirmation, and press ⌘↩ to run it. Examples: “create an event tomorrow at 3pm, lunch with Marc”, “remind me to call the bank Friday morning”, “search the best ramen in Paris on Google”, “open Spotify”, “run my Morning Routine shortcut”."))
-        if settings.repromptBackend.resolved == .codex {
-            card(L("JARVIS model"), footer: L("These settings apply to JARVIS. AI rewriting keeps its own model.")) {
-                ActionModelSettingsView()
-            }
-        }
-        Button(L("Open JARVIS")) { ActionFeedController.shared.show() }
         card(L("Allowed actions"),
              footer: L("Turn off any category you never want Verba to do.")) {
             ForEach(ActionKind.allCases, id: \.self) { k in
@@ -683,7 +677,6 @@ struct SettingsView: View {
                 .toggleStyle(.switch)
             }
         }
-        cardCaption(L("Connected apps now live in the sidebar, under Library ▸ Connected apps — connect Gmail, Slack, Notion and 1,000+ more, then act on them by voice."))
         card(L("Destinations"),
              footer: L("Calendar events and reminders are written here. Pick a specific calendar/list (e.g. a Google or Notion-synced one), or leave on the macOS default. Set up the account in Calendar.app / Reminders.app first.")) {
             Picker(L("Calendar"), selection: $settings.eventCalendarID) {
@@ -1499,7 +1492,7 @@ struct SettingsView: View {
                 }
                 Spacer()
             }
-            explainerRow(L("JARVIS & connected apps"), L("Action mode is powered by JARVIS, Verba's voice agent, with 1,000+ third-party app connections — connect your apps in the sidebar under Library ▸ Connected apps, and act on them by voice."))
+            explainerRow(L("JARVIS"), L("Action mode (Fn+X) turns what you say into a confirmed action on your Mac, planned by your own AI: calendar events, reminders, email drafts, Shortcuts, apps, websites and your Verba tasks. Nothing goes to a server."))
             explainerRow(L("Acknowledgements"), L("WhisperKit, NVIDIA Parakeet, Ollama, Sparkle, and the SwiftUI community. Thank you."))
         }
     }
@@ -1855,7 +1848,7 @@ struct SettingsView: View {
 
     private static let sidebarItems: [NavItem] =
         [.notes, .todos, .insights, .history, .dictionary, .snippets, .style, .transforms, .scratchpad, .files,
-         .connectedApps, .achievements, .leaderboard, .wishlist, .feedback, .freeMonth]
+         .achievements, .leaderboard, .wishlist, .feedback, .freeMonth]
 
     private func sidebarBinding(_ item: NavItem) -> Binding<Bool> {
         if item == .notes { return $settings.notesTabEnabled }

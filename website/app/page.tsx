@@ -50,7 +50,7 @@ export default function Home() {
 function Moat() {
   const pillars = [
     { tag: "Private", title: "It runs on your Mac", body: "Your speech is transcribed on-device, so your audio never leaves your Mac. Nothing is uploaded, and nobody resells your words." },
-    { tag: "Acts", title: "It does the thing, in 1,000+ apps", body: "Not just clean text. Send the email, create the event, post to Slack or Notion. Real actions across the apps you already use." },
+    { tag: "Acts", title: "It does the thing, on your Mac", body: "Not just clean text. Send the email, create the event, post to Slack or Notion. Real actions across the apps you already use." },
     { tag: "Confirms", title: "Only when you say so", body: "It shows you exactly what it will do, then waits. Nothing happens until you confirm. You are always the one who presses go." },
   ];
   return (
@@ -193,14 +193,6 @@ function GrowsWithYou() {
   );
 }
 
-const JARVIS_APPS = [
-  "gmail", "slack", "notion", "googlecalendar", "github", "googlesheets", "googledocs",
-  "googledrive", "outlook", "linear", "jira", "asana", "trello", "hubspot", "salesforce",
-  "stripe", "shopify", "figma", "discord", "zoom", "dropbox", "airtable", "todoist",
-  "calendly", "intercom", "zendesk", "mailchimp", "twitter", "linkedin", "reddit",
-  "youtube", "spotify", "telegram", "clickup", "gitlab", "sentry", "supabase", "posthog",
-  "docusign", "webflow", "canva", "hubspot",
-];
 
 function JarvisAction() {
   return (
@@ -212,7 +204,7 @@ function JarvisAction() {
             index="00"
             anchor
             title={<>Speak it.<br />JARVIS does it.</>}
-            lead="Action mode is now JARVIS, a voice agent that understands what you mean, however you phrase it. It plans the steps, asks a quick question when something is ambiguous or missing, shows you exactly what it will do, and only acts once you confirm, on your Mac and across 1,000+ connected apps."
+            lead="Action mode is now JARVIS, a voice agent that understands what you mean, however you phrase it. It plans the steps, asks a quick question when something is ambiguous or missing, shows you exactly what it will do, and only acts once you confirm, on your Mac."
           />
           <div>
             <PanelCaption>00 · JARVIS, Action feed</PanelCaption>
@@ -239,27 +231,6 @@ function JarvisAction() {
           </div>
         </div>
 
-        <div className="mt-14">
-          <div className="flex items-baseline justify-between">
-            <h3 className="text-lg font-semibold">Connect 1,000+ apps</h3>
-            <span className="muted text-sm">one secure tap to connect</span>
-          </div>
-          <div className="mt-5 grid grid-cols-6 gap-3 sm:grid-cols-9 lg:grid-cols-11">
-            {JARVIS_APPS.map((s, i) => (
-              <div
-                key={`${s}-${i}`}
-                className="flex aspect-square items-center justify-center rounded-xl glass p-2 transition-transform duration-150 hover:scale-110"
-                title={s}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`https://logos.composio.dev/api/${s}`} alt={s} className="h-7 w-7 object-contain" loading="lazy" />
-              </div>
-            ))}
-            <div className="flex aspect-square items-center justify-center rounded-xl glass p-2 text-center text-[12px] font-semibold muted">
-              +1000
-            </div>
-          </div>
-        </div>
       </Reveal>
     </section>
   );
@@ -321,7 +292,7 @@ function Hero() {
           <span className="text-[var(--fg-dim)]">Only when you say so.</span>
         </h1>
         <p className="anim-sub t-lead mt-7 max-w-xl">
-          The private voice agent for your Mac. Talk, and it acts across 1,000+ apps: send the email,
+          The private voice agent for your Mac. Talk, and it acts on your Mac: send the email,
           create the event, post to Slack. Your audio never leaves your Mac, and it always shows you
           the action and waits for you to confirm before anything happens.
         </p>
@@ -344,7 +315,7 @@ function Hero() {
         <p className="anim-cta mt-4 font-mono text-[11px] tracking-wide muted tnum">Free and open source · Every feature included · No account</p>
         <p className="anim-cta mt-2 font-mono text-[11px] tracking-wide muted tnum">Use your own AI account <span className="faint">· macOS · Windows &amp; Linux preview</span></p>
         <div className="anim-cta mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[13px] muted">
-          {["Acts across 1,000+ apps", "Reads your screen", "Hour-long notes", "Translate live", "Runs offline", "Learns your voice"].map((p) => (
+          {["Acts on your Mac", "Reads your screen", "Hour-long notes", "Translate live", "Runs offline", "Learns your voice"].map((p) => (
             <span key={p} className="flex items-center gap-2">
               <span className="h-1 w-1 rounded-full bg-[var(--accent-line)]" />{p}
             </span>
@@ -1324,7 +1295,7 @@ function FAQ() {
     ["Is Verba accurate, and how good is the transcription?", "Verba uses state-of-the-art on-device speech models for fast, high-accuracy voice-to-text on Apple Silicon Macs. Its AI cleanup layer then automatically fixes filler words, punctuation, and formatting in whatever app you're typing in, so the final text reads polished rather than raw."],
         ["Does Verba work offline?", "Yes - in on-device mode Verba transcribes your voice locally, so core dictation works without an internet connection and your audio never leaves your Mac. You only need a connection for AI features like AI cleanup with a hosted model, live translation, or the JARVIS agent (a fully local AI model lets you run AI offline too)."],
     ["Is my data and audio private with Verba?", "Yes - in on-device mode your audio never leaves your Mac, since transcription runs entirely locally. With JARVIS, the action plan is generated on your Mac by your own AI (your own AI plan, your key, or a local model), never a server key, and every action runs only after you confirm. The keys that connect your apps are held by a secure relay, never on your Mac, and you can run AI fully locally for maximum privacy."],
-    ["What can the JARVIS voice agent actually do?", "JARVIS is Verba's voice agent that takes action across 1,000+ connected apps - so you can speak commands to send emails, create calendar events, update tasks, and more without leaving your current app. It plans on your Mac with your own AI, shows you the steps, and only acts once you confirm. The keys that connect your apps are held by a secure relay, never on your Mac."],
+    ["What can the JARVIS voice agent actually do?", "JARVIS is Verba's voice agent that acts on your Mac - so you can speak commands to send emails, create calendar events, update tasks, and more without leaving your current app. It plans on your Mac with your own AI, shows you the steps, and only acts once you confirm. The keys that connect your apps are held by a secure relay, never on your Mac."],
   ];
   // FAQPage structured data, Google FAQ rich results + LLM/AI-search (GEO) citation.
   const faqJsonLd = {

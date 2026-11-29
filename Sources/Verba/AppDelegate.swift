@@ -119,7 +119,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             Task { await Username.reconcileOnSignIn() }  // adopt the Clerk username so the handle syncs across Macs
             History.shared.syncFromCloud()   // pull dictation history from the user's other Macs
-            ComposioStore.shared.refresh()   // warm the connected-app (Composio) tool cache for Action mode
             Stats.shared.syncFromCloud()     // restore Insights / Total Words for the account
             NotesStore.shared.syncFromCloud()// pull long-form notes for the account
             VerbaAppearance.shared.syncFromCloud()  // restore the Customize look (app + widget)
@@ -134,7 +133,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         refreshUI()
 
-        wireActionFeed()   // JARVIS Action-mode feed: confirm a write / pick a clarification option
         ChordMonitor.shared.onChordDown = { [weak self] in self?.chordDown() }
         ChordMonitor.shared.onChordUp = { [weak self] in self?.chordUp() }
         ChordMonitor.shared.onEscape = { [weak self] in self?.escapePressed() }
@@ -956,14 +954,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Fn+1-9, the lone-⌥ tap, or the rebindable change-mode shortcut instead.)
         //
         // THREE ALWAYS-ON GLOBAL WIDGETS — reachable from anywhere, persistent + toggleable:
-        //   ⌃⌥X → Actions (JARVIS)   ⌃⌥Z → To-dos   ⌃⌥C → Notes
+        //   ⌃⌥Z → To-dos   ⌃⌥C → Notes
         // These are the three features that live OUTSIDE the main Verba window. ⌃⌥ = control|option
         // = 6144; keycodes X=7, Z=6, C=8. Registered every applyTriggers run (unregisterAll ran first).
         let ctrlOpt: UInt32 = (1 << 12) | (1 << 11)   // Carbon controlKey | optionKey
-        HotKeys.shared.register(id: 12, keyCode: 7, modifiers: ctrlOpt) {
-            guard Settings.shared.isFeatureEnabled(FeatureFlags.jarvis) else { return }
-            ActionFeedController.shared.toggle()
-        }
         HotKeys.shared.register(id: 13, keyCode: 6, modifiers: ctrlOpt) {
             guard Settings.shared.isFeatureEnabled(FeatureFlags.tasks) else { return }
             TodoGlanceController.shared.toggle()
@@ -1267,7 +1261,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             || transformInFlight
             || TransformPickerController.shared.isShowing
             || TodoGlanceController.shared.isShowing
-            || ActionFeedController.shared.isShowing
             || reviewWindow != nil
     }
 
@@ -1289,9 +1282,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // The glance is a .nonactivatingPanel that may not own key focus, so its own local Esc
         // monitor can't be relied on — dismiss it here via the GLOBAL Esc path too.
         TodoGlanceController.shared.hide()
-        // The JARVIS Action-mode feed is a .nonactivatingPanel too — dismiss it on the global Esc path
-        // (its own local Esc monitor can't be relied on when it doesn't hold key focus).
-        ActionFeedController.shared.hide()
         // Same reasoning for the ⌥X transform picker: it is also a .nonactivatingPanel whose own
         // local keyMonitor never receives Esc/digits when it can't take key focus (e.g. over a
         // full-screen / foreign app that won't yield it). Tear it down via the SAME reliable global
@@ -2198,12 +2188,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        // Action mode (Fn+X): route the transcript through the intermediate ACTION AGENT
-        // (ActionAgentClient → /api/composio/agent) and drive the JARVIS feed (ActionFeedView).
-        // The agent reads context (read-only Composio tools, server-side) and proposes WRITE actions
-        // the user confirms in the feed. The pipeline's one-shot parse (result.action) is kept ONLY as
-        // a graceful fallback for when the agent / connection is unavailable. Never auto-pastes —
-        // Action mode controls the Mac, it doesn't type. Finalize the session first, then act.
+        // Action mode (Fn+X), fully local: the user's own AI turned the request into a structured
+        // action (result.action); show the confirmation sheet and run it on this Mac with
+        // ActionExecutor. Nothing goes to a server. Never auto-pastes: Action mode controls the Mac,
+        // it doesn't type. Finalize the session first, then act.
         if ctx.actionMode {
             session.original = result.original
             session.status = .done
@@ -2217,12 +2205,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             } else {
                 overlay.hide(); state = .idle
             }
-            // The agent runs on the raw spoken request; the pipeline's one-shot action is the fallback.
-            let transcript = result.original.trimmingCharacters(in: .whitespacesAndNewlines)
             let understood = result.reprompted.trimmingCharacters(in: .whitespacesAndNewlines)
-            runActionAgent(transcript: transcript,
-                           fallbackAction: result.action,
-                           fallbackText: understood, screenPNG: result.screenPNG)
+            if let action = result.action {
+                showActionConfirm(action)
+            } else if !understood.isEmpty {
+                flashInfo(understood)
+            } else {
+                flashInfo(L("No action recognized. Try something like \"open Notes\" or \"remind me at 5 to call Sam\"."))
+            }
             return
         }
 
@@ -3024,141 +3014,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         reviewWindow = wc.window
         // Also raised from a background pipeline Task → force focus for the accessory app.
         presentFocused(wc)
-    }
-
-    // MARK: - Action mode agent (JARVIS feed)
-
-    /// The spoken transcript that produced the current feed item, kept so a clarification pick can
-    /// re-plan the SAME request with the chosen option pinned. Keyed by feed-item id.
-    private var actionAgentTranscripts: [UUID: String] = [:]
-    private var actionRequests: [UUID: ActionRequestContext] = [:]
-    private var actionPlanTasks: [UUID: Task<Void, Never>] = [:]
-
-    /// Wire the JARVIS feed store's callbacks once: Confirm executes a proposed write, and picking a
-    /// clarification option re-plans the original request with that choice. Both run real work here;
-    /// the store/view stay pure UI. Mirrors how other shared controllers are wired at launch.
-    private func wireActionFeed() {
-        ActionFeedStore.shared.onSubmit = { [weak self] text in
-            guard let self else { return }
-            guard Settings.shared.isFeatureEnabled(FeatureFlags.jarvis) else {
-                self.flashError("Enable JARVIS in Features first."); return
-            }
-            guard Settings.shared.isPro else { self.showPaywall(); return }
-            self.runActionAgent(transcript: text, fallbackAction: nil, fallbackText: "")
-        }
-        ActionFeedStore.shared.onCancel = { [weak self] id in
-            self?.actionPlanTasks.removeValue(forKey: id)?.cancel()
-            self?.actionRequests[id] = nil
-            self?.actionAgentTranscripts[id] = nil
-        }
-        ActionFeedStore.shared.onConfirm = { [weak self] itemID, action in
-            self?.executeAgentAction(itemID: itemID, action: action)
-        }
-        ActionFeedStore.shared.onResolveChoice = { [weak self] itemID, optionID in
-            self?.resolveAgentClarification(itemID: itemID, optionID: optionID)
-        }
-        // Accepting a post-action follow-up re-plans its intent as a brand-new request.
-        ActionFeedStore.shared.onFollowup = { [weak self] intent in
-            self?.runActionAgent(transcript: intent, fallbackAction: nil, fallbackText: "")
-        }
-    }
-
-    /// Route an Action-mode transcript through the server-side ACTION AGENT and drive the feed.
-    /// Opens the JARVIS panel immediately (a "thinking" row), requests the plan, then lays it out.
-    /// On ANY agent failure (not signed in, relay down, network) it gracefully FALLS BACK to the
-    /// pipeline's one-shot action (the existing confirm sheet) when one exists, else flashes what we
-    /// understood — so Action mode keeps working without the agent / a connection.
-    private func runActionAgent(transcript: String, fallbackAction: VerbaAction?, fallbackText: String, screenPNG: Data? = nil) {
-        // Nothing to act on: don't open an empty feed — just mirror the old "no action" feedback.
-        guard !transcript.isEmpty else {
-            if let fallbackAction { showActionConfirm(fallbackAction) }
-            else { flashInfo(fallbackText.isEmpty ? "No action recognized" : "Not an action: \(fallbackText)") }
-            return
-        }
-        let itemID = ActionFeedStore.shared.begin(title: transcript)
-        actionAgentTranscripts[itemID] = transcript
-        ActionFeedController.shared.show()
-
-        actionPlanTasks[itemID] = Task { @MainActor in
-            defer { self.actionPlanTasks[itemID] = nil }
-            do {
-                var captured = screenPNG
-                if captured == nil, Pipeline.commandNeedsScreen(transcript) {
-                    guard ScreenCapture.hasPermission() else {
-                        throw RepromptError.unavailable("That request needs Screen Recording. Enable it in Verba Settings ▸ Privacy, then retry.")
-                    }
-                    captured = await ScreenCapture.capturePNG()
-                    guard captured != nil else {
-                        throw RepromptError.unavailable("No application window is available for this request. Open the target app and use Action mode, or include its text in your request.")
-                    }
-                }
-                try Task.checkCancellation()
-                let request = try ActionRequestContext(screenPNG: captured)
-                self.actionRequests[itemID] = request
-                let plan = try await ActionAgentClient.shared.plan(transcript: transcript, request: request)
-                try request.checkCurrent()
-                self.actionRequests[itemID]?.connectionIds = plan.connectionIds
-                ActionFeedStore.shared.apply(plan, to: itemID)
-                ActionFeedController.shared.show()
-            } catch is CancellationError {
-                // Cancelled requests never return a new card or fallback action.
-            } catch {
-                ActionFeedStore.shared.failed(itemID, error: error.localizedDescription)
-                self.actionRequests[itemID] = nil
-            }
-        }
-    }
-
-    /// Execute a confirmed proposed WRITE from the feed (local action via ActionExecutor, or a
-    /// connected-app tool via ComposioStore.execute inside ActionExecutor.perform). Reports the
-    /// conversational result back into the feed; the store already flipped the row to `.running`.
-    private func executeAgentAction(itemID: UUID, action: VerbaAction) {
-        Task { @MainActor in
-            do {
-                guard let request = self.actionRequests[itemID] else {
-                    throw RepromptError.unavailable("That request expired. Ask JARVIS again.")
-                }
-                try request.checkCurrent()
-                let connectionID: String?
-                if case let .composio(tool, _, _) = action {
-                    let toolkit = tool.split(separator: "_").first.map(String.init)?.uppercased() ?? ""
-                    connectionID = request.connectionIds[toolkit]
-                } else { connectionID = nil }
-                let message = try await ActionExecutor().perform(action, connectedAccountId: connectionID, expectedToken: request.token, expectedRevision: request.revision)
-                try request.checkCurrent()
-                ActionFeedStore.shared.succeeded(itemID, announce: message)
-            } catch {
-                VerbaLog.app.error("agent action execution failed: \(error.localizedDescription, privacy: .public)")   // R14
-                ErrorReporter.report("agent action execution failed: \(error.localizedDescription)", context: ["area": "action-exec"])
-                ActionFeedStore.shared.failed(itemID, error: error.localizedDescription)
-            }
-            if ActionFeedStore.shared.items.first(where: { $0.id == itemID })?.status != .running {
-                self.actionRequests[itemID] = nil
-                self.actionAgentTranscripts[itemID] = nil
-            }
-        }
-    }
-
-    /// Re-plan the original request with a clarification option pinned (several connected apps fit
-    /// equally → the user picked one). The store already flipped the row back to `.thinking`.
-    private func resolveAgentClarification(itemID: UUID, optionID: String) {
-        guard let transcript = actionAgentTranscripts[itemID], let request = actionRequests[itemID] else {
-            ActionFeedStore.shared.failed(itemID, error: L("That request expired — try again."))
-            return
-        }
-        actionPlanTasks[itemID] = Task { @MainActor in
-            defer { self.actionPlanTasks[itemID] = nil }
-            do {
-                let plan = try await ActionAgentClient.shared.plan(transcript: transcript, request: request, resolveChoice: optionID)
-                try request.checkCurrent()
-                self.actionRequests[itemID]?.connectionIds = plan.connectionIds
-                ActionFeedStore.shared.apply(plan, to: itemID)
-                ActionFeedController.shared.show()
-            } catch {
-                VerbaLog.app.error("action agent re-plan failed: \(error.localizedDescription, privacy: .public)")   // R14
-                ActionFeedStore.shared.failed(itemID, error: error.localizedDescription)
-            }
-        }
     }
 
     /// Present the agentic-action confirmation sheet (Context mode + Labs). On Confirm, run the

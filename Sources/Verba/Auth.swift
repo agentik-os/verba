@@ -48,7 +48,6 @@ final class AuthSession: NSObject, ASWebAuthenticationPresentationContextProvidi
     func signOut() {
         let old = Settings.shared.uid
         AuthToken.set(nil)                          // drop the app-session token (the device secret stays: it still authenticates the device uid)
-        ComposioStore.shared.resetForAccountChange()  // connected apps belong to the account, not the device: drop their statuses, pending OAuth and cached tools
         Settings.shared.referralCode = ""           // empty referral → uid resolves to the device-minted "anon-…" uid
         Settings.shared.proEmail = ""
         Settings.shared.isPro = false               // Pro is account-bound; signing out drops the entitlement

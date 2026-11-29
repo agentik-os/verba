@@ -64,7 +64,7 @@ export const competitors: Competitor[] = [
       "No offline mode at all",
     ],
     verbaWins: [
-      "JARVIS: Verba doesn't just write text, it acts across 1,000+ apps (send the email, create the event), and always after you confirm. Wispr Flow only types.",
+      "JARVIS: Verba doesn't just write text, it acts on your Mac (create the event, run the Shortcut), and always after you confirm. Wispr Flow only types.",
       "Private and acts and confirms: on-device transcription, real agentic actions, and a confirm-before-run gate. No rival holds all three.",
       "Verba transcribes on-device by default, so your audio stays on your Mac, even offline.",
       "$9.99/mo vs $15/mo, raw dictation is free forever and unlimited, no card, and a 7-day Pro trial unlocks every AI feature.",
@@ -97,7 +97,7 @@ export const competitors: Competitor[] = [
       "macOS-only",
     ],
     verbaWins: [
-      "JARVIS: Verba plans and acts across 1,000+ apps, and always waits for your confirmation. Private, acts, and confirms, together.",
+      "JARVIS: Verba plans and acts on your Mac, and always waits for your confirmation. Private, acts, and confirms, together.",
       "On-device transcription by default, and you can run the AI rewrite fully locally too.",
       "Bring your own AI account (Claude Code / keys), no vendor lock-in when the beta ends.",
       "A shipping, paid product with a stable roadmap: raw dictation free forever, Pro from $9.99/mo, or $149 lifetime.",
@@ -129,7 +129,7 @@ export const competitors: Competitor[] = [
       "Requires Input Monitoring permission",
     ],
     verbaWins: [
-      "JARVIS acts across 1,000+ apps by voice (send the email, create the event) and always waits for your confirmation. superwhisper only writes text.",
+      "JARVIS acts on your Mac by voice (create the event, run the Shortcut) and always waits for your confirmation. superwhisper only writes text.",
       "Private, acts, and confirms, together: on-device transcription, real agentic actions, and a confirm-before-run gate no rival matches.",
       "Verba never stores your audio recordings; text history is local with an off switch and retention controls, and keys live in the macOS Keychain.",
       "First-class AI restructuring (your Claude plan / your own API key / a fully local model) with per-mode model routing, not just a prompt box.",
@@ -194,7 +194,7 @@ export const competitors: Competitor[] = [
       "Your audio always leaves your device",
     ],
     verbaWins: [
-      "JARVIS acts across 1,000+ apps by voice and always confirms first. Private, acts, and confirms, together. Aqua only edits text.",
+      "JARVIS acts on your Mac by voice and always confirms first. Private, acts, and confirms, together. Aqua only edits text.",
       "On-device transcription keeps your audio private and works offline.",
       "Bring your own model: route each mode to the model you like.",
       "Raw dictation is free forever and unlimited, no card, with a 7-day Pro trial for every AI feature.",
@@ -225,7 +225,7 @@ export const competitors: Competitor[] = [
       "Custom vocab but no per-mode model control",
     ],
     verbaWins: [
-      "JARVIS acts across 1,000+ apps by voice and always confirms first. Private, acts, and confirms, together. Willow only writes text.",
+      "JARVIS acts on your Mac by voice and always confirms first. Private, acts, and confirms, together. Willow only writes text.",
       "On-device is the default in Verba, not an opt-in.",
       "Cheaper at $9.99/mo, with raw dictation free forever and unlimited (no card) plus a 7-day Pro trial.",
       "Per-mode Claude models + intent mode give finer control than style presets.",
@@ -257,7 +257,7 @@ export const competitors: Competitor[] = [
       "No managed sync / account",
     ],
     verbaWins: [
-      "JARVIS acts across 1,000+ apps by voice and always confirms first. Private, acts, and confirms, together, none of which VoiceInk does.",
+      "JARVIS acts on your Mac by voice and always confirms first. Private, acts, and confirms, together, none of which VoiceInk does.",
       "Verba's AI restructuring (your Claude plan / your own API key / a fully local model), intent mode and per-mode models are first-class and tuned.",
       "Polished native UX with auto-paste, voice commands and three indicator styles.",
       "Managed account and sync, no build-from-source needed. Raw dictation free forever, or a $149 one-time lifetime if you'd rather not subscribe.",
@@ -352,13 +352,13 @@ export const homeCompareRows: [string, Cmp[]][] = [
   ["Reads your screen (vision)", [true, false, false, false]],
   ["Hour-long structured notes", [true, false, false, false]],
   ["Voice Task Manager (projects, sub-tasks, generated lists)", [true, false, false, false]],
-  ["JARVIS voice agent, acts on 1,000+ apps", [true, false, false, false]],
+  ["JARVIS voice agent, acts on your Mac", [true, false, false, false]],
   ["Send email / Slack / create events by voice", [true, false, false, false]],
   ["Asks to clarify & fills missing details", [true, false, false, false]],
   // 'limited': cloud-only command/editing modes can translate on request, but
   // there is no dedicated set-a-target-language Translate mode like Verba's.
   ["Live translation mode", [true, "limited", false, "limited"]],
-  ["Agentic actions (email, Slack, calendar, 1,000+ apps)", [true, false, false, false]],
+  ["Agentic actions on your Mac (calendar, reminders, Shortcuts)", [true, false, false, false]],
   ["Auto-learn your vocabulary & tone", [true, "partial", false, false]],
   ["Free tier", ["Unlimited raw, free forever", "limited", "trial", "limited"]],
   // Prices come straight from the competitor records so the table can't drift.

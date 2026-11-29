@@ -99,48 +99,6 @@ final class ActivityCenter: ObservableObject {
         // transcribing while you do something else) that otherwise have no visible confirmation.
         // (syncJarvis is kept below but no longer wired.)
     }
-
-    private func syncJarvis(_ feed: [ActionFeedItem]) {
-        let byID = Dictionary(feed.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-
-        // Begin (or relabel) chips for in-flight actions.
-        for item in feed where item.status == .thinking || item.status == .running {
-            if let token = jarvisTokens[item.id] {
-                update(token, label: jarvisLabel(item))
-            } else {
-                jarvisTokens[item.id] = begin(kind: .jarvis, label: jarvisLabel(item))
-            }
-        }
-
-        // Resolve chips whose feed row left the in-flight state (or disappeared entirely).
-        for (feedID, token) in jarvisTokens {
-            switch byID[feedID]?.status {
-            case .thinking, .running:
-                continue
-            case .done:
-                finish(token, ok: true, resultLabel: byID[feedID].map(jarvisResultLabel))
-                jarvisTokens[feedID] = nil
-            case .failed:
-                finish(token, ok: false, resultLabel: L("JARVIS failed"))
-                jarvisTokens[feedID] = nil
-            default:
-                // pendingConfirm / clarify / needsInput (user-owned) or cancelled / chat / gone.
-                drop(token)
-                jarvisTokens[feedID] = nil
-            }
-        }
-    }
-
-    private func jarvisLabel(_ item: ActionFeedItem) -> String {
-        let t = item.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        if item.status == .thinking || t.isEmpty { return L("JARVIS: thinking…") }
-        return "JARVIS: \(t)"
-    }
-
-    private func jarvisResultLabel(_ item: ActionFeedItem) -> String {
-        let t = item.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        return t.isEmpty ? L("JARVIS done") : "JARVIS: \(t)"
-    }
 }
 
 // MARK: - Toast overlay view

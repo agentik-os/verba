@@ -17,9 +17,8 @@ Website: **[verba.run](https://verba.run)** · Changelog: **[verba.run/changelog
 2. **AI rewriting** — your raw transcript is restructured by the model/backend
    you choose, using the active **mode** (see below).
 3. **JARVIS — Action mode** (**Fn + X**) — speak a command and Verba's voice
-   agent understands it however you phrase it, plans the steps, asks a quick
-   question when something's ambiguous or missing, and acts — on your Mac and on
-   your connected apps — always after your confirmation.
+   agent turns it into one action on your Mac (an event, a reminder, a Shortcut,
+   an app or website…) and runs it after your confirmation.
 
 ## Free and open source
 
@@ -27,10 +26,10 @@ Verba is free and open source under the MIT license. Every feature is included f
 raw dictation, every AI mode, Notes, Tasks and custom modes. There is no account, no Verba
 server and no telemetry. You bring the AI (see [AI backend](#ai-backend-byok)).
 
-**JARVIS Action mode and connected apps are not in the open-source build yet.** They relied on
-a hosted relay that held a shared Composio key. They are being rebuilt so each user plugs in
-their own Composio key, with no server in between. Until then, Action mode shows a clear message
-and the Connected apps page is hidden.
+**JARVIS runs locally.** Action mode (Fn+X) asks your own AI to turn what you say into one
+concrete action, shows it, and runs it on your Mac after you confirm: calendar events, reminders,
+email drafts, Messages, Music, Shortcuts, apps, websites and your Verba tasks. The old
+connected-apps integration (which needed a hosted relay) has been removed.
 
 ## Modes
 
@@ -46,22 +45,11 @@ the default**; all of them are included:
 - **Prompt**: turns what you say into an optimized prompt for any AI.
 - **Custom** — build your own; one tap to generate a friendly description.
 
-## JARVIS & connected apps
+## JARVIS (Action mode)
 
-> Not in the open-source build yet; see [Free and open source](#free-and-open-source).
-
-
-- Search the catalog in **Library ▸ Connected apps**, filter by category, and connect a supported account. The audit observed 989 catalog entries; a listing or Connected badge is not proof that its OAuth and actions work end to end.
-- **Adaptive connect** — OAuth apps open a secure browser sign-in; the many
-  API-key apps open a small in-app form asking for exactly the keys they need.
-- **Tap any app** to see all its actions, each with example phrases you can say
-  to JARVIS.
-- **Multi-step + clarify + fill-in** — JARVIS reads context (read-only), asks
-  when unsure, shows editable fields for missing details, and proposes a smart
-  **post-action follow-up** ("Invite people to the event?").
-- **Local, model-free action retrieval** (BM25) surfaces the right action fast —
-  no embeddings, no extra tokens.
-- Your connection keys stay on Verba's servers, never on your Mac.
+Press **Fn + X** and speak a command. Your AI plans one action, Verba shows a confirmation card,
+and nothing runs until you confirm. Everything happens on your Mac; turn off any action category
+in Settings ▸ Action mode.
 
 ## Everyday workflows
 
@@ -87,15 +75,9 @@ Journal, Summary…), talk for up to an hour, tap to stop.
 > "Find a free hour tomorrow afternoon and book a call with Marie about the
 > onboarding rewrite."
 
-JARVIS reads your calendar, then shows the exact event (title, time, invitees)
-on a confirmation card. Nothing lands in your calendar until you confirm.
+JARVIS shows the exact event (title, date, time) on a confirmation card. Nothing lands in your calendar until you confirm.
 
-**Connect apps**: **Settings ▸ Connected apps**, search the catalog, connect in
-one tap. OAuth apps open a browser sign-in; API-key apps show a small form
-asking for exactly the keys they need. Tap any connected app to see its actions
-with example phrases you can say.
-
-> "Send Marie a Slack message saying the onboarding review moved to Thursday."
+> "Run my Morning Routine shortcut."
 
 ## Transcription
 
@@ -123,7 +105,7 @@ Keychain. Context mode and JARVIS use the same backend you selected, never a
 stray API key.
 
 The stable 0.9.111 Codex backend uses ephemeral text-only `codex app-server` sessions; the private 0.9.112 candidate adds image input. Verba
-keeps control of its existing connected apps and action confirmations. The
+keeps control of its action confirmations. The
 ChatGPT sign-in is separate from your other Codex clients; authentication remains
 managed by Codex in Verba's own local profile. Audio transcription still uses its independently selected
 engine. Screen images are not sent through this backend. Setup, verification

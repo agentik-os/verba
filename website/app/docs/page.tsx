@@ -59,7 +59,7 @@ const SECTIONS: Section[] = [
       { kind: "ul", items: [
         "Source code: github.com/agentik-os/verba",
         "Report a bug or suggest a feature: github.com/agentik-os/verba/issues",
-        "JARVIS Action mode and connected apps are being rebuilt to run on your own keys, and are not in the open-source build yet.",
+        "JARVIS runs locally: it plans with your own AI and acts on your Mac, with no server and no connected-app accounts.",
       ] },
     ],
   },
@@ -151,65 +151,16 @@ const SECTIONS: Section[] = [
   },
   {
     id: "jarvis",
-    title: "JARVIS, the voice agent",
-    blurb: "Action mode (Fn+X) plans, asks to clarify, and acts on 1,000+ connected apps after you confirm.",
+    title: "JARVIS, actions on your Mac",
+    blurb: "Action mode (Fn+X) turns what you say into a confirmed action on your Mac, planned by your own AI.",
     blocks: [
-      { kind: "p", text: "Press Fn+X, say a goal however it comes out. JARVIS recovers your intent, resolves times in your timezone, reads context when it needs to, shows exactly what it will do, and only then acts. Pro feature." },
-      { kind: "p", text: "From 0.9.112, Settings ▸ Action mode has separate Codex model and reasoning controls for JARVIS, with Luna Medium and Standard as defaults. Fast is optional and does not lower the selected reasoning effort. You can also open JARVIS there and type a request." },
+      { kind: "p", text: "Press Fn+X and say what you want done. Your AI (Claude, ChatGPT, an API key or a local model) turns it into one concrete action. Verba shows exactly what it will do, and nothing runs until you confirm. Nothing goes to a Verba server." },
+      { kind: "p", text: "Actions: calendar events, reminders, email drafts in your mail app, Messages, Music, your macOS Shortcuts, opening apps and websites (including your web search targets), and completing or scheduling your Verba tasks. Turn off any category in Settings ▸ Action mode." },
       { kind: "say", items: [
         "Remind me in 10 minutes to grab the cake.",
-        "Find a free hour tomorrow afternoon and book a call with Marie about the onboarding rewrite.",
-        "Send Marie a Slack message saying the onboarding review moved to Thursday.",
-        "What did Marie email me about the invoice?",
-      ] },
-      { kind: "p", text: "Confirmation behavior, the rule is simple: anything that WRITES is confirmed, anything that only READS is not. A write action (sending, booking, creating, editing, deleting) always stops on a confirmation card showing the exact action, the app it targets and every field it will use, and nothing happens until you accept. You can edit the fields on that card first, or dismiss it and nothing is sent. Read-only lookups (checking your calendar, searching an inbox) run straight away, since they change nothing." },
-      { kind: "ul", items: [
-        "Multi-step goals are planned as a sequence and confirmed before they run.",
-        "When something is ambiguous or missing, JARVIS asks a short question or shows editable fields instead of guessing.",
-        "After a successful action it can propose a follow-up (\"Invite people to the event?\"), which is itself confirmed before it runs.",
-      ] },
-    ],
-  },
-  {
-    id: "scheduling",
-    title: "Scheduling meetings",
-    blurb: "Book a meeting by voice, review the exact event, then confirm it.",
-    blocks: [
-      { kind: "p", text: "Scheduling is JARVIS (Fn+X) with a calendar. It works against your Mac's own Calendar, and against Google Calendar or Outlook once you connect them. Pro feature." },
-      { kind: "steps", items: [
-        "Connect a calendar in Settings ▸ Connected apps if you want more than the local Calendar app, then press Fn+X.",
-        "Say the meeting in plain words. Relative times (\"tomorrow afternoon\", \"in 20 minutes\", \"next Tuesday\") resolve in your own timezone.",
-        "JARVIS reads your calendar to find the slot, then shows a confirmation card with the title, date, time, duration and invitees.",
-        "Change anything you want on the card, then confirm. The event is created only at that point. Dismiss it and nothing is booked.",
-      ] },
-      { kind: "say", items: [
-        "Book a 30 minute call with Marie tomorrow at 2pm about the onboarding rewrite.",
-        "Find a free hour this week for a design review and invite the team.",
-        "Move my 3pm to Thursday morning and let the attendees know.",
-      ] },
-    ],
-  },
-  {
-    id: "connected-apps",
-    title: "Connecting apps",
-    blurb: "Give JARVIS Gmail, Slack, Notion, Calendar, Linear, GitHub and 1,000+ more.",
-    blocks: [
-      { kind: "steps", items: [
-        "Open Settings ▸ Connected apps. Search the catalog by name, or filter by category.",
-        "Tap Connect. OAuth apps (Gmail, Slack, Notion, Google Calendar…) open a secure browser sign-in; the many API-key apps open a small in-app form asking for exactly the keys they need, and nothing more.",
-        "Tap any connected app to see every action it exposes, each with example phrases you can say to JARVIS.",
-        "Say what you want with Fn+X. JARVIS picks the right app and action, and confirms before any write.",
-      ] },
-      { kind: "say", items: [
-        "Send Marie a Slack message saying the onboarding review moved to Thursday.",
-        "Create a Linear issue for the paywall copy fix and put it in the current cycle.",
-        "Draft a reply to the last email from accounting and leave it in my drafts.",
-      ] },
-      { kind: "ul", items: [
-        "Connection keys are relayed server-side and are never stored on your Mac.",
-        "Disconnect any app at any time from the same screen, which revokes Verba's access to it.",
-        "Planning runs on your own AI engine (a local model, your Claude subscription, your ChatGPT account via Codex, or your own key), so your requests never burn a shared cloud key.",
-        "Connected apps and JARVIS are Pro features. Raw dictation keeps working on Free without any of this.",
+        "Create an event tomorrow at 3pm, lunch with Marc.",
+        "Run my Morning Routine shortcut.",
+        "Search the best ramen in Paris on Google.",
       ] },
     ],
   },

@@ -30,10 +30,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 function vsFaq(c: { name: string; price: string; onDevice: string }) {
   const local =
     c.onDevice === "yes"
-      ? `Both run on-device. Verba adds AI cleanup, live translation, and JARVIS, a voice agent that acts on 1,000+ connected apps.`
+      ? `Both run on-device. Verba adds AI cleanup, live translation, and JARVIS, a voice agent that acts on your Mac.`
       : `Verba transcribes on-device by default, so your audio never has to leave your Mac; ${c.name} sends audio to the cloud.`;
   return [
-    { q: `Is Verba a good ${c.name} alternative?`, a: `Yes. Verba is a free, open-source native Mac dictation app with on-device transcription, AI cleanup in any app, live translation, and a voice agent for 1,000+ apps. ${local}` },
+    { q: `Is Verba a good ${c.name} alternative?`, a: `Yes. Verba is a free, open-source native Mac dictation app with on-device transcription, AI cleanup in any app, live translation, and a voice agent that acts on your Mac. ${local}` },
     { q: `Verba vs ${c.name}: which is more private?`, a: local },
     { q: `How much does Verba cost vs ${c.name}?`, a: `Verba is free and open source, with every feature included and no account; ${c.name} is ${c.price}. Verba lets you bring your own AI key or use a local model, with no markup.` },
   ];

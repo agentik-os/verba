@@ -22,7 +22,6 @@ private func responsibility_spawnattrs_setdisclaim(_ attrs: UnsafeMutablePointer
 /// The categories of action the user can individually enable/disable in Settings ▸ Action mode.
 enum ActionKind: String, CaseIterable, Codable {
     case calendar, reminder, email, shortcut, app, music, message, search, applescript
-    case connectedApp
     var label: String {
         switch self {
         case .calendar:    return "Calendar events"
@@ -34,7 +33,6 @@ enum ActionKind: String, CaseIterable, Codable {
         case .message:     return "Send messages"
         case .search:      return "Web search / open URL"
         case .applescript: return "AppleScript (advanced)"
-        case .connectedApp: return "Connected apps"
         }
     }
     var icon: String {
@@ -44,7 +42,6 @@ enum ActionKind: String, CaseIterable, Codable {
         case .app: return "app.badge"; case .music: return "music.note"
         case .message: return "message.fill"; case .search: return "safari"
         case .applescript: return "applescript"
-        case .connectedApp: return "app.connected.to.app.below.fill"
         }
     }
 }
@@ -91,10 +88,6 @@ enum VerbaAction: Codable, Equatable {
     case appleScript(label: String, script: String)
     /// Open a web URL (web searches, "open this site"), usually resolved from a search target.
     case openURL(label: String, url: URL)
-    /// Execute a tool of a CONNECTED third-party app (Gmail, Slack, Notion, …) through the
-    /// Composio relay on verba.run. `tool` is the exact Composio tool slug, `label` the
-    /// human-readable description shown in the confirmation card.
-    case composio(tool: String, label: String, arguments: [String: String])
     /// Mark an EXISTING Verba task (TodoStore) done, resolved by fuzzy title match. `match` is the
     /// words from the task title the user referenced ("the taxes task", "groceries").
     case completeTask(match: String)
@@ -112,7 +105,6 @@ enum VerbaAction: Codable, Equatable {
     private enum Kind: String, Codable {
         case calendarEvent, reminder, emailDraft
         case runShortcut, openApp, playMusic, sendMessage, appleScript, openURL
-        case composio
         case completeTask, setTaskReminder
     }
 
@@ -155,11 +147,6 @@ enum VerbaAction: Codable, Equatable {
             self = .openURL(
                 label: try c.decode(String.self, forKey: .label),
                 url: try c.decode(URL.self, forKey: .url))
-        case .composio:
-            self = .composio(
-                tool: try c.decode(String.self, forKey: .tool),
-                label: try c.decode(String.self, forKey: .label),
-                arguments: try c.decodeIfPresent([String: String].self, forKey: .args) ?? [:])
         case .completeTask:
             self = .completeTask(match: try c.decode(String.self, forKey: .match))
         case .setTaskReminder:
@@ -210,11 +197,6 @@ enum VerbaAction: Codable, Equatable {
             try c.encode(Kind.openURL, forKey: .kind)
             try c.encode(label, forKey: .label)
             try c.encode(url, forKey: .url)
-        case let .composio(tool, label, arguments):
-            try c.encode(Kind.composio, forKey: .kind)
-            try c.encode(tool, forKey: .tool)
-            try c.encode(label, forKey: .label)
-            try c.encode(arguments, forKey: .args)
         case let .completeTask(match):
             try c.encode(Kind.completeTask, forKey: .kind)
             try c.encode(match, forKey: .match)
@@ -237,8 +219,6 @@ enum VerbaAction: Codable, Equatable {
         case .sendMessage:   return .message
         case .appleScript:   return .applescript
         case .openURL:       return .search
-        case .composio:      return .connectedApp
-        // Acting on Verba's own to-dos is gated behind the same allow-list toggle as Reminders.
         case .completeTask:    return .reminder
         case .setTaskReminder: return .reminder
         }
@@ -258,7 +238,6 @@ enum VerbaAction: Codable, Equatable {
         case .sendMessage:   return "message.fill"
         case .appleScript:   return "applescript"
         case .openURL:       return "safari"
-        case .composio:      return "app.connected.to.app.below.fill"
         case .completeTask:    return "checkmark.circle"
         case .setTaskReminder: return "alarm"
         }
@@ -290,8 +269,6 @@ enum VerbaAction: Codable, Equatable {
             return "Run · \(label)"
         case let .openURL(label, _):
             return "Open · \(label)"
-        case let .composio(tool, label, _):
-            return "Connected app · \(label.isEmpty ? tool : label)"
         case let .completeTask(match):
             return "Complete task · \(Self.clip(match))"
         case let .setTaskReminder(match, due):
@@ -395,41 +372,11 @@ struct ActionExecutor {
         case let .openURL(label, url):
             NSWorkspace.shared.open(url)
             return "Opened \(label)"
-        case let .composio(tool, _, arguments):
-            // Connected app: execute through the Composio relay on verba.run (the user already
-            // confirmed; the relay enforces the signed-in session). Check the connection FIRST so a
-            // never-connected app says "connect it" instead of returning the relay's raw 502.
-            if let missing = Self.missingConnection(for: tool) { throw ActionError.notConnected(missing) }
-            return try await ComposioStore.shared.execute(tool: tool, arguments: arguments, connectedAccountId: connectedAccountId, expectedToken: expectedToken, expectedRevision: expectedRevision)
         case let .completeTask(match):
             return try await completeVerbaTask(match: match)
         case let .setTaskReminder(match, due):
             return try await setVerbaTaskReminder(match: match, due: due)
         }
-    }
-
-    /// The name of the app a tool needs, when we can PROVE it isn't connected. Tool slugs are
-    /// TOOLKIT_ACTION and connections are keyed by lowercased toolkit slug, so a live connection is
-    /// a prefix of the tool slug (google_maps covers GOOGLE_MAPS_GET_DIRECTIONS).
-    ///
-    /// Deliberately conservative — it returns nil (execute anyway) unless ALL of these hold:
-    /// `/connections` has answered successfully at least once (a failed fetch leaves the map empty,
-    /// which must NOT read as "nothing is connected"), the tool's toolkit is in the catalog, that
-    /// toolkit needs auth at all ("none"-auth toolkits run with no connected account), and no ACTIVE
-    /// connection matches. A wrongly refused action is a worse failure than the relay's own error.
-    private static func missingConnection(for tool: String) -> String? {
-        let store = ComposioStore.shared
-        guard store.didLoadConnections else { return nil }
-        let slug = tool.lowercased()
-        func covers(_ toolkit: String) -> Bool {
-            let t = toolkit.lowercased()
-            return !t.isEmpty && (slug == t || slug.hasPrefix(t + "_"))
-        }
-        // Longest match wins, so a "GOOGLE" entry can't shadow "GOOGLE_MAPS".
-        let candidates = store.apps.filter { covers($0.slug) }
-        guard let app = candidates.max(by: { $0.slug.count < $1.slug.count }), app.auth != "none" else { return nil }
-        let connected = store.connections.contains { covers($0.key) && $0.value.uppercased() == "ACTIVE" }
-        return connected ? nil : app.name
     }
 
     // MARK: Verba task manager (act on TodoStore's own to-dos)

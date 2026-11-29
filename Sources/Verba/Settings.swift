@@ -508,7 +508,7 @@ enum FeatureFlags {
     static let tasks = "tasks"                 // L2
     static let transcribe = "transcribe"       // L2 (Transcribe files)
     static let advancedModes = "advancedModes" // L2: Intent, Context, and custom modes
-    static let jarvis = "jarvis"               // L3 (Action mode + Connected apps)
+    static let jarvis = "jarvis"               // L3 (Action mode, local actions on the Mac)
     static let snippets = "snippets"           // L3
     static let transforms = "transforms"       // L3
     /// Every toggleable feature, in catalog order. "Enable everything" / grandfathering seed this set.
@@ -830,7 +830,7 @@ final class Settings: ObservableObject {
     /// Sidebar visibility (Home / Modes / Settings are pinned and ignore this).
     /// Pages that needed the Verba server (accounts, leaderboard, wishlist, feedback inbox,
     /// referrals, the hosted connected-apps relay) are not part of the open-source build.
-    static let serverOnlyNav: Set<NavItem> = [.connectedApps, .leaderboard, .wishlist, .feedback, .freeMonth]
+    static let serverOnlyNav: Set<NavItem> = [.leaderboard, .wishlist, .feedback, .freeMonth]
     func navVisible(_ item: NavItem) -> Bool { !Self.serverOnlyNav.contains(item) && !hiddenNav.contains(item.rawValue) }
     func setNavVisible(_ item: NavItem, _ on: Bool) {
         if on { hiddenNav.remove(item.rawValue) } else { hiddenNav.insert(item.rawValue) }

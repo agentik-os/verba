@@ -676,7 +676,6 @@ final class Gamification: ObservableObject {
         .init(id: "usedsnippet", title: "Snippet Saver", blurb: "Save a snippet you can insert by voice.", icon: "text.append", tier: .bronze) { _,f in f.contains(.usedSnippet) },
         .init(id: "shaper", title: "Reshaper", blurb: "Transform selected text (⌥ + X).", icon: "wand.and.stars", tier: .bronze) { _,f in f.contains(.usedTransform) },
         .init(id: "commander", title: "Hands Free", blurb: "Run a voice Action with JARVIS (Fn + X).", icon: "wand.and.rays", tier: .silver) { _,f in f.contains(.usedActionMode) },
-        .init(id: "connectedapp", title: "Plugged In", blurb: "Connect an app for JARVIS to act on.", icon: "app.connected.to.app.below.fill", tier: .silver) { _,f in f.contains(.connectedApp) },
         // Shortcuts — each blurb names the keys, so the badge doubles as a cheat sheet.
         .init(id: "pushtotalk", title: "Push to Talk", blurb: "Hold Fn while you speak, release to send.", icon: "hand.tap.fill", tier: .bronze) { _,f in f.contains(.usedPushToTalk) },
         .init(id: "bynumbers", title: "By the Numbers", blurb: "Pick a mode with Fn + 1…9.", icon: "number.circle", tier: .bronze) { _,f in f.contains(.pickedModeNum) },
@@ -694,7 +693,7 @@ final class Gamification: ObservableObject {
             [GameFlag.usedFlow, .usedPolish, .usedIntent, .usedTranslate, .usedContext, .usedCoding,
              .usedVoiceNote, .usedVoiceTodo, .usedActionMode, .usedTransform, .changedStyle,
              .savedNote, .taggedNote, .lockedNote, .createdTask, .checkedTask,
-             .usedScratchpad, .usedDictionary, .usedSnippet, .connectedApp].allSatisfy { f.contains($0) } },
+             .usedScratchpad, .usedDictionary, .usedSnippet].allSatisfy { f.contains($0) } },
         .init(id: "featureExplorer", title: "Power User", blurb: "Turn on a feature from Advanced and one from Power in the Features page.", icon: "square.grid.2x2.fill", tier: .gold) { _,_ in
             let s = Settings.shared
             let l2 = [FeatureFlags.notes, FeatureFlags.tasks, FeatureFlags.transcribe, FeatureFlags.advancedModes]

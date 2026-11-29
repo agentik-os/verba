@@ -525,7 +525,7 @@ struct OnboardingView: View {
             // Full shortcut reference — the power keys beyond plain dictation, so nothing is hidden.
             Text(L("All shortcuts")).font(.headline).padding(.top, 4)
             grid([
-                ("bolt.fill", L("Action — Fn + X"), L("Speak a command and Verba acts for you across 1,000+ connected apps (send an email, create an event…). It always asks you to confirm before doing anything.")),
+                ("bolt.fill", L("Action — Fn + X"), L("Speak a command and Verba acts for you on your Mac (create an event, run a Shortcut, open an app…). It always asks you to confirm before doing anything.")),
                 ("doc.text", L("Note — Fn + Z"), L("Record a long voice memo; Verba turns it into a clean, structured note.")),
                 ("checklist", L("To-do — Fn + T"), L("Capture a task by voice (Fn + § on ISO keyboards). “Pay the invoice Friday at 6pm.”")),
                 ("calendar.day.timeline.left", L("Today's to-dos — ⌥ + Fn"), L("Glance at what's due today without leaving what you're doing.")),

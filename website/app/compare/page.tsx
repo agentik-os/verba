@@ -74,7 +74,7 @@ export default function Compare() {
         <p className="mx-auto mt-5 max-w-2xl text-lg muted text-balance">
           An honest, sourced comparison across 24 features. Verba is the only Mac dictation app that
           runs on-device by default, lets you bring your own AI (or your Claude plan with no key),
-          and ships JARVIS, a voice agent that acts on 1,000+ connected apps. Every value below is
+          and ships JARVIS, a voice agent that acts on your Mac. Every value below is
           verified from each vendor; nothing inflated.
         </p>
       </section>

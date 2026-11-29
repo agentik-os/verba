@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Verba — AI Dictation for Mac",
     short_name: "Verba",
     description:
-      "On-device AI dictation for Mac: voice-to-text, AI cleanup in any app, live translation, and a voice agent for 1,000+ apps.",
+      "On-device AI dictation for Mac: voice-to-text, AI cleanup in any app, live translation, and a voice agent that acts on your Mac.",
     start_url: "/",
     display: "standalone",
     background_color: "#0b0b0e",

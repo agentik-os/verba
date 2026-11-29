@@ -23,15 +23,15 @@ export const FEATURES: Feature[] = [
     "eyebrow": "JARVIS",
     "h1": "JARVIS: The Voice Agent for Mac That Acts on Your Apps",
     "metaTitle": "JARVIS Voice Agent for Mac, Verba",
-    "metaDescription": "JARVIS is a voice agent for Mac that acts across 1,000+ apps like Gmail, Slack, and Notion. It plans, shows the steps, and only acts after you confirm.",
+    "metaDescription": "JARVIS is a voice agent for Mac that acts on your Mac like Gmail, Slack, and Notion. It plans, shows the steps, and only acts after you confirm.",
     "lead": "Most voice assistants on a Mac stop at a search box or a half-baked reminder. JARVIS, Verba's Action mode, is a real voice agent that plans the work, shows you exactly what it intends to do, and reaches into more than 1,000 connected apps to actually do it. You speak, it proposes, you confirm, it acts. No app left open, no copy-paste, no guessing what it ran.",
     "sections": [
       {
         "h2": "A voice assistant that acts on your apps, not just answers",
-        "body": "JARVIS is built for getting things done across the tools you already live in. Hit Fn+X, say what you want in plain language, and it figures out which apps and actions the request needs, then carries them out for you. It is wired into 1,000+ connected apps, so the same spoken request can touch your inbox, your calendar, your project tracker, and your team chat in one go.",
+        "body": "JARVIS is built for getting things done across the tools you already live in. Hit Fn+X, say what you want in plain language, and it figures out which apps and actions the request needs, then carries them out for you. It works with your Mac's calendar, reminders, Mail, Messages, Music, Shortcuts, apps and websites, so one spoken request becomes one confirmed action.",
         "bullets": [
           "Trigger Action mode anywhere with Fn+X, no app to switch to",
-          "Acts across Gmail, Slack, Notion, Google Calendar, Linear, GitHub, and 1,000+ more",
+          "Acts on Calendar, Reminders, Mail, Messages, Music, Shortcuts, apps and websites",
           "Connected through a secure relay so coverage grows without a Verba update",
           "One spoken request can chain actions across several apps",
           "Works system-wide, wherever your cursor is"
@@ -433,7 +433,7 @@ export const FEATURES: Feature[] = [
       },
       {
         "q": "How is Context mode different from JARVIS?",
-        "a": "Context mode reads your screen and writes text from it, but it does not take actions in other apps. JARVIS (Action mode) plans and, after you confirm, acts across 1,000+ connected apps. Use Context for screen-aware writing and JARVIS when you want an agent to actually do something."
+        "a": "Context mode reads your screen and writes text from it, but it does not take actions in other apps. JARVIS (Action mode) plans and, after you confirm, acts on your Mac. Use Context for screen-aware writing and JARVIS when you want an agent to actually do something."
       }
     ]
   }
@@ -448,7 +448,7 @@ export const FEATURE_NAV: { href: string; label: string; desc?: string }[] = [
   {
     "href": "/features/jarvis-voice-agent",
     "label": "JARVIS",
-    "desc": "Voice agent for 1,000+ apps"
+    "desc": "Voice agent that acts on your Mac"
   },
   {
     "href": "/features/dictation-modes",

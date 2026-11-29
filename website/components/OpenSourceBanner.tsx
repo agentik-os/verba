@@ -6,7 +6,7 @@ export default function OpenSourceBanner() {
       <a href="https://github.com/agentik-os/verba" className="font-medium text-[var(--fg)] underline underline-offset-2">
         View it on GitHub
       </a>
-      . JARVIS Action mode and connected apps are being rebuilt to run on your own keys.
+      . JARVIS now runs locally, with your own AI, on your Mac.
     </div>
   );
 }

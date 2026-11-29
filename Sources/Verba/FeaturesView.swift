@@ -32,7 +32,7 @@ struct FeaturesView: View {
         .init(key: FeatureFlags.transcribe, name: "Transcribe files", benefit: "Drop in an audio or video file, get the transcript.", icon: "waveform.badge.plus"),
     ]
     private let power: [Feature] = [
-        .init(key: FeatureFlags.jarvis, name: "JARVIS", benefit: "Your voice acts across 1,000+ apps: send, create, schedule.", icon: "bolt.fill", requires: "Connect your apps in Connected apps, and sign in so actions can run on your behalf."),
+        .init(key: FeatureFlags.jarvis, name: "JARVIS", benefit: "Your voice acts on your Mac: create events and reminders, run Shortcuts, open apps and sites.", icon: "bolt.fill"),
         .init(key: FeatureFlags.snippets, name: "Snippets", benefit: "Expand short spoken triggers into saved blocks of text.", icon: "text.badge.plus"),
         .init(key: FeatureFlags.transforms, name: "Transforms", benefit: "Select text, speak an instruction, get it rewritten in place.", icon: "arrow.triangle.2.circlepath"),
     ]
