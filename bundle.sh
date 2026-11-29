@@ -200,7 +200,7 @@ echo "▸ Version $VERSION verified in Info.plist (app$([ -d "$APP/Contents/Plug
 # Sparkle + notarization signing. Here we just sign inside-out (appex, then app)
 # so the local bundle passes `codesign --verify --deep --strict`.
 # Default: the first Developer ID certificate in this Mac's keychain, if any.
-SIGN_ID="${SIGN_ID:-$(security find-identity -v -p codesigning 2>/dev/null | grep -o '"Developer ID Application: [^"]*"' | head -1 | tr -d '"')}"
+SIGN_ID="${SIGN_ID:-$( (security find-identity -v -p codesigning 2>/dev/null | grep -o '"Developer ID Application: [^"]*"' | head -1 | tr -d '"') || true )}"
 if [ -n "$SIGN_ID" ] && security find-identity -v -p codesigning 2>/dev/null | grep -qF "$SIGN_ID"; then
   SIGN_WITH="$SIGN_ID"
 else
